@@ -1,6 +1,9 @@
 {
   "reflection": [
     {
+      "type": "net.dv8tion.jda.api.entities.ThreadMember[]"
+    },
+    {
       "type": "net.dv8tion.jda.api.JDA"
     },
     {
