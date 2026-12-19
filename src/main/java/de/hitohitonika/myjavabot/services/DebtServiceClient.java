@@ -4,12 +4,15 @@ import de.hitohitonika.myjavabot.data.PaymentInfo;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+
+import org.eclipse.microprofile.rest.client.annotation.ClientHeaderParam;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @RegisterRestClient(configKey = "debt-api")
+@ClientHeaderParam(name = "X-Gate-Token", value = "${app.gate.secret}")
 @Path("/paymentinfo")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
