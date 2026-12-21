@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @ApplicationScoped
 @Startup
 public class WunkusDetector extends ListenerAdapter {
-    public final static List<String> CAT_GIF_URLS = List.of(
+    public final List<String> CAT_GIF_URLS = List.of(
             "https://tenor.com/view/aa-uh-uh-uh-gif-11541220613235213729",
             "https://tenor.com/view/uuh-cat-funny-cats-uhh-gif-5575392758585270122",
             "https://tenor.com/view/cat-meme-pee-cat-pee-funny-lmfao-gif-14727908981812019274",

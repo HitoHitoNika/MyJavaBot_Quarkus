@@ -84,6 +84,7 @@ public class GitHubHandler extends ListenerAdapter {
             var issue = gitHubService.createIssue(title, formatFeatureBody(description, reporter), app);
             issue.addLabels("enhancement");
             Log.infof("Issue wurde angelegt! [%s]", issue);
+            event.getHook().sendMessage("Deine Feature Request wurde erfolgreich angelegt und liegt hier: %s".formatted(issue.getHtmlUrl())).queue();
         } catch (IOException e) {
             Log.error(e.getMessage(), e);
             jda.getUserById(hhnId).openPrivateChannel().queue(channel ->

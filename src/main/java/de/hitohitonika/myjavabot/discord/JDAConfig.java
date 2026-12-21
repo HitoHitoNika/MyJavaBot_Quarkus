@@ -2,8 +2,9 @@ package de.hitohitonika.myjavabot.discord;
 
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Disposes;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Produces;
+import jakarta.inject.Singleton;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
@@ -16,6 +17,7 @@ import net.dv8tion.jda.api.utils.cache.CacheFlag;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.List;
+import java.util.concurrent.Executors;
 
 @ApplicationScoped
 public class JDAConfig {
@@ -28,13 +30,13 @@ public class JDAConfig {
     @ConfigProperty(name = "github.repos")
     List<String> repos;
 
-    @Produces
-    @ApplicationScoped
+    @Singleton
     public JDA jda() throws InterruptedException {
         var jda = JDABuilder.createLight(token, List.of(GatewayIntent.DIRECT_MESSAGES, GatewayIntent.GUILD_MESSAGES, GatewayIntent.MESSAGE_CONTENT))
                 .disableCache(CacheFlag.VOICE_STATE)
                 .setAudioModuleConfig(null)
-                .setActivity(Activity.competing("Soitzu wo bist du? :("))
+                .setEventPool(Executors.newVirtualThreadPerTaskExecutor(), true)
+                .setActivity(Activity.competing("Soitzu ich liebe dich!"))
                 .build().awaitReady();
 
         jda.updateCommands().addCommands(
@@ -69,4 +71,7 @@ public class JDAConfig {
         return jda;
 
     }
+
+    void close(@Disposes JDA jda) { jda.shutdown(); }
+
 }

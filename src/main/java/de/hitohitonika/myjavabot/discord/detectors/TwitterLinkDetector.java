@@ -10,13 +10,16 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.List;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @ApplicationScoped
 @Startup
 public class TwitterLinkDetector extends ListenerAdapter {
 
     private final List<String> twitterLinks;
+    private final Pattern twitterPattern = Pattern.compile("https://(twitter|x)\\.com/", Pattern.CASE_INSENSITIVE);
 
     public TwitterLinkDetector(
             JDA jda,
@@ -29,8 +32,9 @@ public class TwitterLinkDetector extends ListenerAdapter {
     @Override
     public void onMessageReceived(MessageReceivedEvent messageReceivedEvent) {
         String content = messageReceivedEvent.getMessage().getContentRaw();
+        var matcher = twitterPattern.matcher(content);
 
-        if (messageReceivedEvent.getAuthor().isBot() || !(content.toLowerCase().contains("https://twitter.com/") || content.toLowerCase().contains("https://x.com/")))
+        if (messageReceivedEvent.getAuthor().isBot() || !matcher.find())
             return;
 
         Log.info("Received a twitter link: " + content.toLowerCase());
@@ -39,14 +43,11 @@ public class TwitterLinkDetector extends ListenerAdapter {
 
         String result = "<@%s>".formatted(messageReceivedEvent.getAuthor().getId()) + ": ";
 
-        var index = new Random().nextInt(twitterLinks.size());
+        var index = ThreadLocalRandom.current().nextInt(twitterLinks.size());
         String replacement = twitterLinks.get(index);
 
-        if (content.contains("https://twitter.com/")) {
-            content = content.replace("https://twitter.com/", replacement);
-        } else if (content.contains("https://x.com/")) {
-            content = content.replace("https://x.com/", replacement);
-        }
+        content = matcher.replaceAll(Matcher.quoteReplacement(replacement));
+
 
         result += content;
 

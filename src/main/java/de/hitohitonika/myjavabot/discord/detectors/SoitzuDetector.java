@@ -9,13 +9,14 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 @ApplicationScoped
 @Startup
 public class SoitzuDetector extends ListenerAdapter {
 
     private final AtomicInteger soitzuCounter = new AtomicInteger(0);
-    private Instant lastMessage;
+    private AtomicReference<Instant> lastMessage;
 
     private final String soitzuId;
 
@@ -33,13 +34,13 @@ public class SoitzuDetector extends ListenerAdapter {
         if (messageReceivedEvent.getAuthor().getId().equals(soitzuId)) {
 
             if(lastMessage == null) {
-                lastMessage = Instant.now();
+                lastMessage = new AtomicReference<>(Instant.now());
                 return;
             }
 
             var currentCounter = soitzuCounter.incrementAndGet();
 
-            if (currentCounter % 5 == 0 && lastMessage.equals(Instant.now().minusSeconds(3))) {
+            if (currentCounter % 5 == 0 && lastMessage.get().isAfter(Instant.now().minusSeconds(3))) {
                 soitzuCounter.set(0);
                 messageReceivedEvent
                         .getChannel()
@@ -47,7 +48,7 @@ public class SoitzuDetector extends ListenerAdapter {
                         .queue();
             }
 
-            lastMessage = Instant.now();
+            lastMessage = new AtomicReference<>(Instant.now());
         }
     }
 }
