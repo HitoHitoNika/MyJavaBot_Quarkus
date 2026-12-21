@@ -68,14 +68,12 @@
             <artifactId>JDA</artifactId>
             <version>6.5.0</version>
             <exclusions>
-                <!-- Audio ist deaktiviert (setAudioModuleConfig(null)) -> native Opus-Libs und Voice-Crypto unnötig -->
+                <!-- Audio ist deaktiviert (setAudioModuleConfig(null)) -> native Opus-Binaries (.so/.dll/.dylib) unnötig.
+                     opus-java-api und tink NICHT ausschließen: JDA referenziert die Klassen direkt (AudioConnection,
+                     CryptoAdapter) und Quarkus linkt zur Build-Zeit -> NoClassDefFoundError im Native Build. -->
                 <exclusion>
                     <groupId>club.minnced</groupId>
-                    <artifactId>opus-java</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.crypto.tink</groupId>
-                    <artifactId>tink</artifactId>
+                    <artifactId>opus-java-natives</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
